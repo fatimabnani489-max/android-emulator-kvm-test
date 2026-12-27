@@ -12,7 +12,13 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
-      - name: Boot Android emulator and report
+      - name: Download TikTok APK
+        run: |
+          curl -L --fail -A "Mozilla/5.0" -o tiktok.apk "https://d.apkpure.com/b/APK/com.zhiliaoapp.musically?version=latest"
+          ls -lh tiktok.apk
+          sha256sum tiktok.apk
+          file tiktok.apk
+      - name: Boot emulator, install and launch TikTok
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
@@ -23,7 +29,18 @@ jobs:
           disable-animations: true
           script: |
             adb devices
-            adb shell getprop ro.build.version.release
-            adb shell getprop ro.build.version.sdk
-            adb shell getprop ro.product.model
-            adb shell uname -a
+            adb install -r tiktok.apk
+            adb shell pm list packages | grep musically
+            adb shell dumpsys package com.zhiliaoapp.musically | grep -E "versionName|versionCode" | head -2
+            adb shell monkey -p com.zhiliaoapp.musically -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | head -3
+            adb exec-out screencap -p > tiktok-screen.png
+            ls -lh tiktok-screen.png
+      - name: Upload TikTok screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiktok-screen
+          path: tiktok-screen.png
+          if-no-files-found: ignore
