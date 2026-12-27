@@ -42,11 +42,17 @@ jobs:
           script: |
             adb devices
             adb install -r tiktok.apk
-            adb shell pm list packages | grep musically
-            adb shell dumpsys package com.zhiliaoapp.musically | grep -E "versionName|versionCode" | head -2
+            adb shell pm grant com.zhiliaoapp.musically android.permission.POST_NOTIFICATIONS || true
             adb shell monkey -p com.zhiliaoapp.musically -c android.intent.category.LAUNCHER 1
-            sleep 20
-            adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | head -3
+            sleep 15
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+            adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -iE 'Got it|Allow|Don.t allow|Skip|Not now|Continue|Agree|Accept' | head -20 || true
+            adb shell input tap 925 640
+            sleep 3
+            adb shell input tap 540 1500
+            sleep 10
+            adb shell uiautomator dump /sdcard/ui2.xml >/dev/null 2>&1 || true
+            adb shell cat /sdcard/ui2.xml | tr '>' '\n' | grep -oE 'text="[^"]+"' | head -40 || true
             adb exec-out screencap -p > tiktok-screen.png
             ls -lh tiktok-screen.png
       - name: Upload TikTok screenshot
