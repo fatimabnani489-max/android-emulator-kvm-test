@@ -48,10 +48,10 @@ jobs:
             sleep 15
             adb shell input tap 925 640
             sleep 2
-            adb shell input keyevent 4
-            sleep 3
-            adb shell input tap 80 120
-            sleep 3
+            adb shell input tap 1000 190
+            sleep 8
+            adb shell input tap 1000 190
+            sleep 8
             adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
             adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -oE 'text="[^"]+"' | head -40 || true
             adb shell screenrecord --time-limit 45 --bit-rate 4000000 /sdcard/tiktok-scroll.mp4 &
