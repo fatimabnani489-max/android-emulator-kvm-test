@@ -14,10 +14,22 @@ jobs:
           ls -l /dev/kvm
       - name: Download TikTok APK
         run: |
-          curl -L --fail -A "Mozilla/5.0" -o tiktok.apk "https://d.apkpure.com/b/APK/com.zhiliaoapp.musically?version=latest"
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+          for url in \
+            "https://d.apkpure.com/b/APK/com.zhiliaoapp.musically?version=latest" \
+            "https://apkcombo.com/tiktok/com.zhiliaoapp.musically/download/apk" \
+            "https://tiktok.en.uptodown.com/android/download" \
+            "https://www.apkmirror.com/apk/tiktok-pte-ltd/tik-tok-including-musical-ly/" ; do
+            echo "Trying $url"
+            curl -L --fail -A "$UA" -e "https://www.google.com/" -o tiktok.apk "$url" || continue
+            size=$(stat -c%s tiktok.apk)
+            echo "Downloaded $size bytes from $url"
+            if [ "$size" -gt 104857600 ]; then break; fi
+          done
           ls -lh tiktok.apk
           sha256sum tiktok.apk
           file tiktok.apk
+          test $(stat -c%s tiktok.apk) -gt 104857600
       - name: Boot emulator, install and launch TikTok
         uses: reactivecircus/android-emulator-runner@v2
         with:
